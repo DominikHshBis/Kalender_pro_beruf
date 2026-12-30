@@ -1,13 +1,10 @@
 import requests
 import json
-from pathlib import Path
 from datetime import datetime, time, timedelta
 
 class FastBill_invoice_creator:
-    def __init__(self, project_root: Path):
-        with open(project_root) as f:
-            self.config_data = json.load(f)
-
+    def __init__(self, config_data: dict[str, str]):
+        self.config_data = config_data
         self.url = "https://my.fastbill.com/api/1.0/api.php"
         self.headers = {
             "key": self.config_data["Authorization"],
