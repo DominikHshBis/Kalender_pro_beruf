@@ -61,6 +61,8 @@ class FastBill_invoice_creator:
         })
         response = requests.post(self.url,auth=(self.config_data["user"], self.config_data["Authorization"]), headers=self.headers, data=payload)
         return response.json()
+    
+            
 #delete_response = requests.request("POST", url, headers=headers, data=delete_post_request(invoice_id))
 
 

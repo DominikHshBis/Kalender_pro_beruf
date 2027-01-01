@@ -1,5 +1,5 @@
 import calendar
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -20,15 +20,25 @@ class GoogleCalendarClient:
         self.calendar_id = calendar_id
         self.service = build("calendar", "v3", credentials=credentials)
 
-    def fetch_current_month_events(self) -> list[dict[str, Any]]:
+    def fetch_current_month_events(
+        self,
+        report_month: date | None = None,
+    ) -> list[dict[str, Any]]:
         berlin = ZoneInfo("Europe/Berlin")
         now = datetime.now(berlin)
+        selected_year = now.year
+        selected_month = now.month
 
-        first_local = datetime(now.year, now.month, 1, 0, 0, 0, tzinfo=berlin)
+        report_month_was_given = report_month is not None
+        if report_month_was_given:
+            selected_year = report_month.year
+            selected_month = report_month.month
+
+        first_local = datetime(selected_year, selected_month, 1, 0, 0, 0, tzinfo=berlin)
         last_local = datetime(
-            now.year,
-            now.month,
-            calendar.monthrange(now.year, now.month)[1],
+            selected_year,
+            selected_month,
+            calendar.monthrange(selected_year, selected_month)[1],
             23,
             59,
             59,

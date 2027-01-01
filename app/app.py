@@ -4,6 +4,7 @@ from excel_reports import ExcelReportWriter
 from google_calendar import GoogleCalendarClient
 from Invoice_creater import FastBill_invoice_creator
 from invoice_service import InvoiceService
+from datetime import date
 
 
 
@@ -25,7 +26,7 @@ def main() -> None:
         homeoffice_template_path=config.homeoffice_template_path,
         output_dir=config.output_dir,
     )
-
+    #events = calendar_client.fetch_current_month_events(report_month=date(2025,7,20))
     events = calendar_client.fetch_current_month_events()
     _print_calendar_event_status(events)
 
@@ -33,6 +34,7 @@ def main() -> None:
     print(report)
     excel_writer.write_invoice_report(report)
     excel_writer.write_homeoffice_report(report)
+
 
     report_has_invoice_date_range = bool(report.first_day and report.last_day)
     if report_has_invoice_date_range:
@@ -50,7 +52,6 @@ def main() -> None:
         invoice_service.delete_invoice_if_exists()
         invoice_service.create_new()
 
-
 is_running_as_main_module = __name__ == "__main__"
 if is_running_as_main_module:
-    main()
+        main()
