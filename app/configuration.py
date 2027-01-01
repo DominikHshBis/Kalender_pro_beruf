@@ -10,39 +10,78 @@ from dotenv import load_dotenv
 def _required_environment_variable(name: str) -> str:
     try:
         return os.environ[name]
-    except KeyError as error:
-        raise RuntimeError(f"Required environment variable {name!r} is not set") from error
+    except KeyError:
+        raise RuntimeError(f"Required environment variable {name!r} is not set")
+
+
+def _parse_json_or_text(value: str) -> Any:
+    try:
+        return json.loads(value)
+    except json.JSONDecodeError:
+        return value.strip()
 
 
 def _parse_string_value(value: str, name: str) -> str:
-    try:
-        parsed_value = json.loads(value)
-    except json.JSONDecodeError:
-        parsed_value = value.strip()
-
-    if not isinstance(parsed_value, str) or not parsed_value:
+    parsed_value = _parse_json_or_text(value)
+    parsed_value_is_valid = isinstance(parsed_value, str) and bool(parsed_value)
+    if not parsed_value_is_valid:
         raise ValueError(f"{name} must be a non-empty string")
 
     return parsed_value
 
 
-def _parse_scopes(value: str) -> list[str]:
+def _parse_scopes_value(value: str) -> Any:
     try:
-        scopes = json.loads(value)
+        return json.loads(value)
     except json.JSONDecodeError:
-        scopes = value.split(",")
+        return value.split(",")
 
-    if isinstance(scopes, str):
-        scopes = [scopes]
 
-    if not isinstance(scopes, list) or not all(
-        isinstance(scope, str) and scope.strip() for scope in scopes
-    ):
+def _normalize_scopes(scopes: Any) -> list[Any]:
+    scopes_is_string = isinstance(scopes, str)
+    if scopes_is_string:
+        return [scopes]
+
+    return _get_scope_list(scopes)
+
+
+def _get_scope_list(scopes: Any) -> list[Any]:
+    scopes_is_list = isinstance(scopes, list)
+    if scopes_is_list:
+        return scopes
+
+    return []
+
+
+def _scope_is_valid(scope: Any) -> bool:
+    return isinstance(scope, str) and bool(scope.strip())
+
+
+def _scopes_are_valid(scopes: list[Any]) -> bool:
+    scope_validity_results: list[bool] = []
+    for scope in scopes:
+        scope_validity_results.append(_scope_is_valid(scope))
+
+    return False not in scope_validity_results
+
+
+def _validate_scopes(scopes: list[Any]) -> None:
+    scopes_are_valid = _scopes_are_valid(scopes)
+    if not scopes_are_valid:
         raise ValueError(
             "SCOPES must be a JSON string, JSON list, or comma-separated list"
         )
 
-    return [scope.strip() for scope in scopes]
+
+def _parse_scopes(value: str) -> list[str]:
+    scopes = _normalize_scopes(_parse_scopes_value(value))
+    _validate_scopes(scopes)
+
+    parsed_scopes: list[str] = []
+    for scope in scopes:
+        parsed_scopes.append(scope.strip())
+
+    return parsed_scopes
 
 
 @dataclass(frozen=True)

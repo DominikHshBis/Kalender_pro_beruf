@@ -39,12 +39,31 @@ class ExcelReportWriter:
             )
 
     def write_homeoffice_report(self, report: CalendarReport) -> None:
-        day_index = 0
-        for day, tags in report.day_tags.items():
-            if tags["vor"] and not tags["pro"]:
-                day_index += 1
-                excel_setter_homeoffice_p(
-                    self.homeoffice_sheet, datum=day, d=day_index
-                )
-
+        homeoffice_entries = self._collect_homeoffice_entries(report)
+        self._write_homeoffice_entries(homeoffice_entries)
         self.homeoffice_workbook.save(self.output_dir / "Homeoffice_zaehler.xlsx")
+
+    def _collect_homeoffice_entries(self, report: CalendarReport) -> list[str]:
+        homeoffice_entries: list[str] = []
+        for day, tags in report.day_tags.items():
+            self._append_homeoffice_entry(homeoffice_entries, day, tags)
+
+        return homeoffice_entries
+
+    def _write_homeoffice_entries(self, homeoffice_entries: list[str]) -> None:
+        day_index = 0
+        for day in homeoffice_entries:
+            day_index += 1
+            excel_setter_homeoffice_p(
+                self.homeoffice_sheet, datum=day, d=day_index
+            )
+
+    def _append_homeoffice_entry(
+        self,
+        entries: list[str],
+        day: str,
+        tags: dict[str, bool],
+    ) -> None:
+        homeoffice_day_is_required = tags["vor"] and not tags["pro"]
+        if homeoffice_day_is_required:
+            entries.append(day)

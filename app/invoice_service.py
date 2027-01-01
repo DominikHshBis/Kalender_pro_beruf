@@ -24,11 +24,19 @@ class InvoiceService:
 
     def delete_invoice_if_exists(self) -> None:
         invoice_id_path = self.output_dir / "last_invoice_ID.txt"
-        if invoice_id_path.exists():
-            with open(invoice_id_path, "r") as invoice_id_file:
-                invoice_id = invoice_id_file.read()
-            if invoice_id:
-                self.fastbill_client.delete_invoice(invoice_id)
+        invoice_id_file_exists = invoice_id_path.exists()
+        if invoice_id_file_exists:
+            invoice_id = self._read_invoice_id(invoice_id_path)
+            self._delete_invoice(invoice_id)
+
+    def _read_invoice_id(self, invoice_id_path: Path) -> str:
+        with open(invoice_id_path, "r") as invoice_id_file:
+            return invoice_id_file.read()
+
+    def _delete_invoice(self, invoice_id: str) -> None:
+        invoice_id_is_present = bool(invoice_id)
+        if invoice_id_is_present:
+            self.fastbill_client.delete_invoice(invoice_id)
 
     def create_new(self) -> None:
         invoice_id = self.fastbill_client.create_invoice(

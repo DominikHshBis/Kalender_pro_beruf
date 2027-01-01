@@ -7,6 +7,12 @@ from invoice_service import InvoiceService
 
 
 
+def _print_calendar_event_status(events: list[dict]) -> None:
+    no_calendar_events_found = not events
+    if no_calendar_events_found:
+        print("Keine Termine in diesem Monat.")
+
+
 def main() -> None:
     config = AppConfig.from_environment()
     calendar_client = GoogleCalendarClient(
@@ -21,16 +27,15 @@ def main() -> None:
     )
 
     events = calendar_client.fetch_current_month_events()
-    #print(events)
-    if not events:
-        print("Keine Termine in diesem Monat.")
+    _print_calendar_event_status(events)
 
     report = CalendarAnalyzer(config.tags).analyze(events)
     print(report)
     excel_writer.write_invoice_report(report)
     excel_writer.write_homeoffice_report(report)
 
-    if report.first_day and report.last_day:
+    report_has_invoice_date_range = bool(report.first_day and report.last_day)
+    if report_has_invoice_date_range:
         fastbill_client = FastBill_invoice_creator(
             config_data=config.fastbill_credentials
         )
@@ -46,5 +51,6 @@ def main() -> None:
         invoice_service.create_new()
 
 
-if __name__ == "__main__":
-     main()
+is_running_as_main_module = __name__ == "__main__"
+if is_running_as_main_module:
+    main()

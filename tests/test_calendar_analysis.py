@@ -30,9 +30,11 @@ class CalendarAnalyzerTests(unittest.TestCase):
         self.assertEqual(report.last_day, "03.05.2026")
         self.assertEqual(report.hours_prepared, 1)
         self.assertEqual(report.hours_teaching, 2)
-        self.assertEqual(
-            [event.decimal_hours for event in report.events], [1.0, 2.5]
-        )
+        decimal_hours: list[float] = []
+        for event in report.events:
+            decimal_hours.append(event.decimal_hours)
+
+        self.assertEqual(decimal_hours, [1.0, 2.5])
         self.assertEqual(report.events[0].description, "Vorbereitung")
         self.assertEqual(report.day_tags["2026-05-02"], {"vor": True, "pro": False})
         self.assertEqual(report.day_tags["2026-05-03"], {"vor": False, "pro": True})
