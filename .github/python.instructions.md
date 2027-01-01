@@ -8,6 +8,7 @@ applyTo: "app/**/*.py,tests/**/*.py"
 - Die Python-Version ist 3.11; nur verfügbare Standardbibliothek-Features und bereits deklarierte Abhängigkeiten verwenden.
 - Bestehende Modulstruktur unter `app/` respektieren. Neue Dateien nur hinzufügen, wenn eine klare Modulgrenze entsteht.
 - Neue und geänderte Funktionen mit präzisen Typannotationen versehen; bei Dictionaries nur bewusstes Datenformat annehmen.
+- Berechnungen in benannte Hilfsfunktionen auslagern. Berechnungsergebnisse nicht direkt in Funktionsaufrufen oder Zuweisungen berechnen; zuerst eine sprechende Variable oder das benannte Ergebnis einer Hilfsfunktion verwenden.
 - Bedingungen in `if`-Anweisungen zuerst einer sprechend benannten Boolean-Variable zuweisen und im `if` diese Variable prüfen. Auch zusammengesetzte Bedingungen so benennen, dass Zweck und beteiligte Fälle erkennbar sind, statt sie direkt oder mit nichtssagenden Namen wie `a`, `b` oder `c` in `if` zu schreiben. Beispiel:
 	```python
 	database_loaded_from_primary_source_or_fallback = primary_source_loaded and database_available or fallback_enabled
